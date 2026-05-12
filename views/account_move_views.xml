@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    
+    <!-- Extend Account Move Form View for Vendor Bills -->
+    <record id="view_account_move_form_cheque" model="ir.ui.view">
+        <field name="name">account.move.form.cheque</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_open_cheque_wizard" type="object"
+                        string="Pay by Cheque" class="btn-secondary" icon="fa-money"
+                        invisible="move_type not in ['in_invoice', 'in_refund'] or state != 'posted' or payment_state == 'paid'"/>
+            </xpath>
+            <xpath expr="//sheet//div[@class='oe_button_box']" position="inside">
+                <button name="action_view_cheque_transactions" type="object"
+                        class="oe_stat_button" icon="fa-file-text-o"
+                        invisible="not has_cheque_payment">
+                    <field name="cheque_transaction_count" widget="statinfo" string="Cheques"/>
+                </button>
+            </xpath>
+        </field>
+    </record>
+    
+</odoo>

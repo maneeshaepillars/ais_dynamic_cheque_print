@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- PAPER FORMAT
+         page_width/height here are fallback defaults only.
+         The actual per-cheque page size is driven by the dynamic
+         @page CSS rule injected in report_cheque_print QWeb template,
+         which wkhtmltopdf picks up and overrides this record.
+         Using disable_shrinking + zero margins ensures content is
+         never scaled or clipped by the PDF engine.
+    -->
+    <record id="paperformat_cheque" model="report.paperformat">
+        <field name="name">Cheque Format</field>
+        <field name="default" eval="False"/>
+        <field name="format">custom</field>
+        <!-- For custom formats, Odoo passes page_width/page_height
+             directly to wkhtmltopdf WITHOUT swapping when orientation
+             is Portrait. With Landscape it swaps them, producing the
+             wrong result. Use Portrait + explicit wide/short dims. -->
+        <field name="page_height">104</field>
+        <field name="page_width">210</field>
+        <field name="orientation">Portrait</field>
+
+        <!-- All margins must be 0. wkhtmltopdf uses these directly as
+             margin-* CLI flags. Any non-zero value adds whitespace
+             that overflows the page height and creates a blank second page. -->
+        <field name="margin_top">0</field>
+        <field name="margin_bottom">0</field>
+        <field name="margin_left">0</field>
+        <field name="margin_right">0</field>
+
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">0</field>
+
+        <field name="dpi">96</field>
+        <field name="disable_shrinking" eval="True"/>
+    </record>
+
+    <!-- PRINT REPORT -->
+
+    <record id="action_report_cheque_print" model="ir.actions.report">
+        <field name="name">Print Cheque</field>
+        <field name="model">cheque.transaction</field>
+        <field name="report_type">qweb-pdf</field>
+
+        <field name="report_name">ais_dynamic_cheque_print.report_cheque_print</field>
+
+        <field name="report_file">ais_dynamic_cheque_print.report_cheque_print</field>
+
+        <field name="print_report_name">'Cheque_%s' % (object.cheque_number or object.name)</field>
+
+        <field name="binding_model_id" ref="model_cheque_transaction"/>
+        <field name="binding_type">report</field>
+
+        <field name="paperformat_id" ref="paperformat_cheque"/>
+    </record>
+
+    <!-- PREVIEW REPORT -->
+    <record id="action_report_cheque_preview" model="ir.actions.report">
+        <field name="name">Preview Cheque Template</field>
+        <field name="model">cheque.template</field>
+        <field name="report_type">qweb-pdf</field>
+
+        <field name="report_name">ais_dynamic_cheque_print.report_cheque_preview</field>
+
+        <field name="report_file">ais_dynamic_cheque_print.report_cheque_preview</field>
+
+        <field name="print_report_name">'ChequeTemplate_%s' % (object.name)</field>
+
+        <field name="paperformat_id" ref="paperformat_cheque"/>
+    </record>
+
+</odoo>

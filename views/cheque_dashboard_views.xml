@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    
+    <!-- Dashboard Action -->
+    <record id="action_cheque_dashboard" model="ir.actions.client">
+        <field name="name">Cheque Dashboard</field>
+        <field name="tag">cheque_dashboard</field>
+    </record>
+    
+    <!-- Dashboard View using Pivot/Graph for statistics -->
+    <record id="view_cheque_transaction_dashboard_pivot" model="ir.ui.view">
+        <field name="name">cheque.transaction.dashboard.pivot</field>
+        <field name="model">cheque.transaction</field>
+        <field name="arch" type="xml">
+            <pivot string="Cheque Analysis">
+                <field name="transaction_type" type="row"/>
+                <field name="state" type="col"/>
+                <field name="amount" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    
+    <record id="view_cheque_transaction_dashboard_graph" model="ir.ui.view">
+        <field name="name">cheque.transaction.dashboard.graph</field>
+        <field name="model">cheque.transaction</field>
+        <field name="arch" type="xml">
+            <graph string="Cheque Trends" type="line">
+                <field name="cheque_date" interval="week"/>
+                <field name="amount" type="measure"/>
+                <field name="transaction_type" type="col"/>
+            </graph>
+        </field>
+    </record>
+    
+    <!-- Dashboard Actions for Analytics -->
+    <record id="action_cheque_analytics_pivot" model="ir.actions.act_window">
+        <field name="name">Cheque Analytics</field>
+        <field name="res_model">cheque.transaction</field>
+        <field name="view_mode">pivot,graph</field>
+        <field name="view_id" ref="view_cheque_transaction_dashboard_pivot"/>
+    </record>
+    
+    <!-- Monthly Summary Action -->
+    <record id="action_cheque_monthly_summary" model="ir.actions.act_window">
+        <field name="name">Monthly Summary</field>
+        <field name="res_model">cheque.transaction</field>
+        <field name="view_mode">pivot,graph,list</field>
+        <field name="context">{
+            'search_default_filter_this_month': 1,
+            'search_default_group_state': 1
+        }</field>
+    </record>
+    
+</odoo>

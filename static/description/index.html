@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Dynamic Bank Cheque Management</title>
+    <style>
+        body {
+            font-family: 'Roboto', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        h1, h2, h3 {
+            color: #714B67;
+        }
+        .banner {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .feature-section {
+            background: #f9f9f9;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+        .feature-list {
+            columns: 2;
+            column-gap: 30px;
+        }
+        .feature-list li {
+            margin-bottom: 10px;
+            break-inside: avoid;
+        }
+        .highlight {
+            background: #714B67;
+            color: white;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .screenshot {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin: 15px 0;
+            max-width: 100%;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        th {
+            background: #714B67;
+            color: white;
+        }
+        tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+        .check-icon {
+            color: #27ae60;
+            margin-right: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="banner">
+        <h1>🏦 Dynamic Bank Cheque Management</h1>
+        <p><strong>Odoo 19 | LGPL-3 License</strong></p>
+    </div>
+
+    <div class="highlight">
+        <h2>✨ Automate Your Cheque Management Process</h2>
+        <p>Stop wasting time on manual cheque filling! This comprehensive module allows you to manage, print, and track cheques directly from Odoo with full lifecycle management.</p>
+    </div>
+
+    <h2>📋 Key Features</h2>
+    
+    <div class="feature-section">
+        <ul class="feature-list">
+            <li><span class="check-icon">✓</span> Multi-bank & multi-chequebook management</li>
+            <li><span class="check-icon">✓</span> Dynamic cheque printing with customizable templates</li>
+            <li><span class="check-icon">✓</span> Configurable field positions (Date, Payee, Amount, etc.)</li>
+            <li><span class="check-icon">✓</span> Automatic amount to words conversion (10+ languages)</li>
+            <li><span class="check-icon">✓</span> Full cheque lifecycle tracking</li>
+            <li><span class="check-icon">✓</span> Post-dated cheque management</li>
+            <li><span class="check-icon">✓</span> Bounced cheque handling with re-issue workflow</li>
+            <li><span class="check-icon">✓</span> Integration with Vendor Bills & Payments</li>
+            <li><span class="check-icon">✓</span> Batch cheque printing</li>
+            <li><span class="check-icon">✓</span> Dashboard with analytics</li>
+            <li><span class="check-icon">✓</span> Role-based security</li>
+            <li><span class="check-icon">✓</span> Audit trail & history</li>
+        </ul>
+    </div>
+
+    <h2>🔄 Cheque Lifecycle</h2>
+    <table>
+        <tr>
+            <th>Status</th>
+            <th>Description</th>
+        </tr>
+        <tr>
+            <td><strong>Draft</strong></td>
+            <td>Cheque transaction created but not yet confirmed</td>
+        </tr>
+        <tr>
+            <td><strong>Confirmed</strong></td>
+            <td>Details verified, cheque reserved from book</td>
+        </tr>
+        <tr>
+            <td><strong>Issued</strong></td>
+            <td>Cheque printed and handed to payee</td>
+        </tr>
+        <tr>
+            <td><strong>Deposited</strong></td>
+            <td>For incoming cheques - deposited to bank</td>
+        </tr>
+        <tr>
+            <td><strong>Cleared</strong></td>
+            <td>Cheque successfully cleared by bank</td>
+        </tr>
+        <tr>
+            <td><strong>Bounced</strong></td>
+            <td>Cheque returned due to insufficient funds or other reasons</td>
+        </tr>
+        <tr>
+            <td><strong>Re-issued</strong></td>
+            <td>New cheque issued to replace bounced one</td>
+        </tr>
+        <tr>
+            <td><strong>Cancelled</strong></td>
+            <td>Cheque cancelled before clearing</td>
+        </tr>
+    </table>
+
+    <h2>🎨 Template Configuration</h2>
+    <div class="feature-section">
+        <p>Create custom cheque printing templates for each bank with:</p>
+        <ul>
+            <li>Precise field positioning (X, Y coordinates in mm)</li>
+            <li>Custom fonts, sizes, and colors</li>
+            <li>Background cheque image support</li>
+            <li>Multiple date formats</li>
+            <li>Amount formats with stars, decimals, or currency symbols</li>
+            <li>Amount in words in 10+ languages</li>
+            <li>Static labels (A/C Payee Only, Crossed Lines, etc.)</li>
+        </ul>
+    </div>
+
+    <h2>🌍 Supported Languages for Amount in Words</h2>
+    <p>English, Arabic, German, Spanish, French, Hindi, Portuguese, Russian, Turkish, Chinese</p>
+
+    <h2>📊 Analytics & Reporting</h2>
+    <div class="feature-section">
+        <ul>
+            <li>Interactive dashboard with key metrics</li>
+            <li>Monthly transaction summaries</li>
+            <li>Pivot and graph views</li>
+            <li>Post-dated cheque tracking</li>
+            <li>Bounced cheque reports</li>
+        </ul>
+    </div>
+
+    <h2>🔐 Security</h2>
+    <table>
+        <tr>
+            <th>Role</th>
+            <th>Permissions</th>
+        </tr>
+        <tr>
+            <td><strong>Cheque User</strong></td>
+            <td>View transactions, print cheques</td>
+        </tr>
+        <tr>
+            <td><strong>Cheque Manager</strong></td>
+            <td>Manage cheque books, templates, and all transactions</td>
+        </tr>
+        <tr>
+            <td><strong>Cheque Administrator</strong></td>
+            <td>Full access including configuration and deletion</td>
+        </tr>
+    </table>
+
+    <h2>📦 Dependencies</h2>
+    <ul>
+        <li>base</li>
+        <li>account</li>
+        <li>account_payment</li>
+        <li>mail</li>
+        <li>num2words (Python package)</li>
+    </ul>
+
+    <h2>🚀 Installation</h2>
+    <ol>
+        <li>Install the <code>num2words</code> Python package: <code>pip install num2words</code></li>
+        <li>Copy the module to your Odoo addons directory</li>
+        <li>Update the app list in Odoo</li>
+        <li>Install "Dynamic Bank Cheque Management" from the Apps menu</li>
+    </ol>
+
+    <div class="highlight">
+        <h2>💡 Support</h2>
+        <p>For questions, issues, or feature requests, please contact support.</p>
+    </div>
+
+</body>
+</html>

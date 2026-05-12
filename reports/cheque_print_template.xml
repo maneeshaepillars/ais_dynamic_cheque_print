@@ -1,0 +1,309 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ══════════════════════════════════════════════════════════════
+         PARTIAL: renders exactly ONE cheque leaf.
+         Caller binds:  o   = cheque.transaction record
+                        docs = full recordset (for page-break logic)
+    ══════════════════════════════════════════════════════════════ -->
+    <template id="report_cheque_document">
+
+        <t t-set="tmpl" t-value="o.cheque_book_id.cheque_template_id"/>
+        <t t-set="pg_w" t-value="float(tmpl.page_width  or 210) if tmpl else 210.0"/>
+        <t t-set="pg_h" t-value="float(tmpl.page_height or 90)  if tmpl else 90.0"/>
+
+        <!-- wkhtmltopdf renders HTML at 96 dpi: 1 mm = 3.7795 px -->
+        <t t-set="px_w" t-value="int(round(pg_w * 3.7795))"/>
+        <t t-set="px_h" t-value="int(round(pg_h * 3.7795))"/>
+
+        <!--
+            overflow:hidden is the critical guard that prevents any text
+            overflow from spilling onto a second PDF page.
+            page-break-after:always only between cheques, NOT after the last.
+        -->
+        <div class="cheque-page" t-att-style="
+            'width:'  + str(pg_w) + 'mm;'
+            + 'height:' + str(pg_h) + 'mm;'
+            + ('page-break-after:always;' if not o_last else 'page-break-after:avoid;')
+        ">
+
+            <!-- Background image: sized in px so wkhtmltopdf stretches
+                 it to fill the exact cheque dimensions. -->
+            <t t-if="tmpl and tmpl.use_background and tmpl.background_image">
+                <img t-att-src="'data:image/jpeg;base64,' + (tmpl.background_image.decode('utf-8') if isinstance(tmpl.background_image, bytes) else str(tmpl.background_image))"
+                     t-att-width="str(px_w)"
+                     t-att-height="str(px_h)"
+                     t-att-style="
+                         'position:absolute;top:0;left:0;'
+                         'width:'   + str(px_w) + 'px;'
+                         'height:'  + str(px_h) + 'px;'
+                         'display:block;'
+                         'opacity:' + str(tmpl.background_opacity or 1.0) + ';'
+                         'z-index:0;'
+                     "/>
+            </t>
+
+            <!-- Dynamic field attributes -->
+            <t t-if="tmpl and tmpl.attribute_ids">
+                <t t-foreach="tmpl.attribute_ids.sorted(key=lambda a: a.sequence).filtered(lambda a: a.is_visible)" t-as="attr">
+
+                    <!-- Resolve field value -->
+                    <t t-set="fv" t-value="''"/>
+                    <t t-if="attr.is_static">
+                        <t t-set="fv" t-value="attr.static_value or ''"/>
+                    </t>
+                    <t t-elif="attr.field_name == 'company_name'">
+                        <t t-set="fv" t-value="o.company_id.name or ''"/>
+                    </t>
+                    <t t-elif="attr.field_name == 'payee_name'">
+                        <t t-set="fv" t-value="o.payee_name or ''"/>
+                    </t>
+                    <t t-elif="attr.field_name == 'amount'">
+                        <t t-set="fv" t-value="'{:,.2f}'.format(o.amount or 0.0)"/>
+                    </t>
+                    <t t-elif="attr.field_name == 'amount_words'">
+                        <t t-set="fv" t-value="o.amount_in_words or ''"/>
+                    </t>
+                    <t t-elif="attr.field_name == 'amount_words_line1'">
+                        <t t-set="fv" t-value="o.amount_words_line1 or ''"/>
+                    </t>
+                    <t t-elif="attr.field_name == 'amount_words_line2'">
+                        <t t-set="fv" t-value="o.amount_words_line2 or ''"/>
+                    </t>
+                    <t t-elif="attr.field_name == 'date'">
+                        <t t-set="fv" t-value="o.cheque_date.strftime('%d/%m/%Y') if o.cheque_date else ''"/>
+                    </t>
+                    <t t-elif="attr.field_name == 'date_day'">
+                        <t t-set="fv" t-value="o.cheque_date.strftime('%d') if o.cheque_date else ''"/>
+                    </t>
+                    <t t-elif="attr.field_name == 'date_month'">
+                        <t t-set="fv" t-value="o.cheque_date.strftime('%m') if o.cheque_date else ''"/>
+                    </t>
+                    <t t-elif="attr.field_name == 'date_year'">
+                        <t t-set="fv" t-value="o.cheque_date.strftime('%Y') if o.cheque_date else ''"/>
+                    </t>
+                    <t t-elif="attr.field_name == 'account_number'">
+                        <t t-set="fv" t-value="o.partner_bank_id.acc_number if o.partner_bank_id else ''"/>
+                    </t>
+                    <t t-elif="attr.field_name == 'cheque_number'">
+                        <t t-set="fv" t-value="o.cheque_number or ''"/>
+                    </t>
+                    <t t-elif="attr.field_name == 'bank_name'">
+                        <t t-set="fv" t-value="o.bank_id.name or ''"/>
+                    </t>
+                    <t t-elif="attr.field_name == 'ifsc_code'">
+                        <t t-set="fv" t-value="o.bank_id.ifsc_code or ''"/>
+                    </t>
+                    <t t-elif="attr.field_name == 'micr_code'">
+                        <t t-set="fv" t-value="o.bank_id.micr_code or ''"/>
+                    </t>
+                    <t t-elif="attr.field_name == 'routing_number'">
+                        <t t-set="fv" t-value="o.bank_id.routing_number or ''"/>
+                    </t>
+                    <t t-elif="attr.field_name == 'memo'">
+                        <t t-set="fv" t-value="o.memo or ''"/>
+                    </t>
+                    <t t-else="">
+                        <t t-set="fv" t-value="attr.static_value or ''"/>
+                    </t>
+
+                    <!-- Text transform -->
+                    <t t-if="(attr.text_transform or 'none') == 'uppercase'">
+                        <t t-set="fv" t-value="fv.upper()"/>
+                    </t>
+                    <t t-elif="(attr.text_transform or 'none') == 'lowercase'">
+                        <t t-set="fv" t-value="fv.lower()"/>
+                    </t>
+                    <t t-elif="(attr.text_transform or 'none') == 'capitalize'">
+                        <t t-set="fv" t-value="fv.title()"/>
+                    </t>
+
+                    <!-- Truncate -->
+                    <t t-if="attr.max_chars and attr.max_chars > 0">
+                        <t t-set="fv" t-value="fv[:attr.max_chars]"/>
+                    </t>
+
+                    <!-- Effective font values -->
+                    <t t-set="fs"    t-value="attr.font_size   if (attr.font_size   and attr.font_size   > 0)         else (tmpl.default_font_size   or 10)"/>
+                    <t t-set="fc"    t-value="attr.font_color  if attr.font_color                                       else (tmpl.default_font_color  or '#000000')"/>
+                    <t t-set="ff"    t-value="attr.font_family if (attr.font_family and attr.font_family != 'inherit') else (tmpl.default_font_family or 'Arial,Helvetica,sans-serif')"/>
+                    <t t-set="fbold" t-value="attr.font_bold or tmpl.default_font_bold"/>
+                    <t t-set="fital" t-value="attr.font_italic"/>
+                    <t t-set="fund"  t-value="attr.font_underline"/>
+
+                    <t t-set="fstyle" t-value="
+                        'position:absolute;'
+                        + 'left:'        + str(attr.position_x or 0)  + 'mm;'
+                        + 'top:'         + str(attr.position_y or 0)   + 'mm;'
+                        + 'width:'       + str(attr.width      or 30)  + 'mm;'
+                        + 'height:'      + str(attr.height     or 6)   + 'mm;'
+                        + 'font-size:'   + str(fs)                     + 'pt;'
+                        + 'font-family:' + str(ff)                     + ';'
+                        + 'color:'       + str(fc)                     + ';'
+                        + 'text-align:'  + str(attr.text_align or 'left') + ';'
+                        + 'line-height:' + str(attr.height or 6)       + 'mm;'
+                        + 'white-space:nowrap;overflow:hidden;z-index:10;'
+                        + ('font-weight:bold;'          if fbold else '')
+                        + ('font-style:italic;'         if fital else '')
+                        + ('text-decoration:underline;' if fund  else '')
+                        + ('background-color:' + str(attr.background_color) + ';' if attr.background_color else '')
+                    "/>
+
+                    <div t-att-style="fstyle"><t t-esc="fv"/></div>
+
+                </t>
+            </t>
+        </div>
+    </template>
+
+
+    <!-- ══════════════════════════════════════════════════════════════
+         PRINT REPORT
+         Page size is set by cheque_report.py patching the paperformat
+         record before wkhtmltopdf runs.  The html/body/main elements
+         are sized to exactly the cheque dimensions to prevent wkhtmltopdf
+         from adding a second blank page due to any overflow.
+    ══════════════════════════════════════════════════════════════ -->
+    <template id="report_cheque_print">
+        <t t-set="_tmpl0" t-value="docs[0].cheque_book_id.cheque_template_id if docs else False"/>
+        <t t-set="_pw"    t-value="float(_tmpl0.page_width  or 210) if _tmpl0 else 210.0"/>
+        <t t-set="_ph"    t-value="float(_tmpl0.page_height or 104) if _tmpl0 else 104.0"/>
+        <t t-set="_tw"    t-value="str(_pw) + 'mm'"/>
+        <t t-set="_th"    t-value="str(_ph) + 'mm'"/>
+        <html>
+            <head>
+                <meta charset="utf-8"/>
+                <style type="text/css">
+                    @page { margin: 0; }
+                    html, body, main { margin: 0; padding: 0; border: 0; background: white; }
+                    div, img { margin: 0; padding: 0; border: 0; }
+
+                    /*
+                     * .cheque-page wraps exactly one cheque.
+                     * overflow:hidden is the key guard — any content that
+                     * would exceed the page height is clipped inside this
+                     * box rather than spilling onto a new PDF page.
+                     * transform-origin ensures scaling starts from top-left.
+                     */
+                    .cheque-page {
+                        position: relative;
+                        overflow: hidden;
+                        box-sizing: border-box;
+                        transform-origin: top left;
+                    }
+                </style>
+            </head>
+            <body t-att-style="
+                'margin:0;padding:0;border:0;display:block;'
+                + 'width:'    + _tw + ';'
+                + 'height:'   + _th + ';'
+                + 'overflow:hidden;'
+            ">
+                <!-- Odoo 19 _prepare_html xpath requires a &lt;main&gt; element -->
+                <main t-att-style="
+                    'display:block;margin:0;padding:0;border:0;'
+                    + 'width:'    + _tw + ';'
+                    + 'height:'   + _th + ';'
+                    + 'overflow:hidden;'
+                ">
+                    <t t-foreach="docs" t-as="o">
+                        <t t-call="ais_dynamic_cheque_print.report_cheque_document"/>
+                    </t>
+                </main>
+            </body>
+        </html>
+    </template>
+
+
+    <!-- ══════════════════════════════════════════════════════════════
+         PREVIEW REPORT
+    ══════════════════════════════════════════════════════════════ -->
+    <template id="report_cheque_preview">
+        <t t-set="tmpl" t-value="docs[0] if docs else False"/>
+        <t t-set="pw"   t-value="float(tmpl.page_width  or 210) if tmpl else 210.0"/>
+        <t t-set="ph"   t-value="float(tmpl.page_height or 104) if tmpl else 104.0"/>
+        <t t-set="pxw"  t-value="int(round(pw * 3.7795))"/>
+        <t t-set="pxh"  t-value="int(round(ph * 3.7795))"/>
+        <t t-set="tw"   t-value="str(pw) + 'mm'"/>
+        <t t-set="th"   t-value="str(ph) + 'mm'"/>
+        <html>
+            <head>
+                <meta charset="utf-8"/>
+                <!--
+                    @page margin:0 prevents wkhtmltopdf from adding any
+                    whitespace around the page.  The body/main/div are all
+                    sized to exactly the template dimensions with
+                    overflow:hidden so no content can spill onto a second page.
+                    cheque_report.py also patches the paperformat record to
+                    page_width x page_height before wkhtmltopdf is invoked.
+                -->
+                <style type="text/css">
+                    @page { margin: 0; }
+                    html, body, main { margin: 0; padding: 0; border: 0; background: white; }
+                    div, img { margin: 0; padding: 0; border: 0; }
+                    .preview-page {
+                        position: relative;
+                        overflow: hidden;
+                        box-sizing: border-box;
+                    }
+                </style>
+            </head>
+            <body t-att-style="
+                'margin:0;padding:0;border:0;display:block;'
+                + 'width:'    + tw + ';'
+                + 'height:'   + th + ';'
+                + 'overflow:hidden;'
+            ">
+                <main t-att-style="
+                    'display:block;margin:0;padding:0;border:0;'
+                    + 'width:'    + tw + ';'
+                    + 'height:'   + th + ';'
+                    + 'overflow:hidden;'
+                ">
+                    <t t-if="tmpl">
+                        <div class="preview-page" t-att-style="
+                            'width:'  + tw + ';'
+                            + 'height:' + th + ';'
+                        ">
+                            <t t-if="tmpl.use_background and tmpl.background_image">
+                                <img t-att-src="'data:image/jpeg;base64,' + (tmpl.background_image.decode('utf-8') if isinstance(tmpl.background_image, bytes) else str(tmpl.background_image))"
+                                     t-att-width="str(pxw)"
+                                     t-att-height="str(pxh)"
+                                     t-att-style="
+                                         'position:absolute;top:0;left:0;display:block;'
+                                         + 'width:'   + str(pxw) + 'px;'
+                                         + 'height:'  + str(pxh) + 'px;'
+                                         + 'opacity:' + str(tmpl.background_opacity or 1.0) + ';'
+                                         + 'z-index:0;'
+                                     "/>
+                            </t>
+                            <t t-foreach="tmpl.attribute_ids.sorted(key=lambda a: a.sequence).filtered(lambda a: a.is_visible)" t-as="attr">
+                                <t t-set="ps" t-value="attr.font_size   if (attr.font_size   and attr.font_size   > 0)        else (tmpl.default_font_size  or 10)"/>
+                                <t t-set="pc" t-value="attr.font_color  if attr.font_color                                      else (tmpl.default_font_color or '#000000')"/>
+                                <t t-set="pf" t-value="attr.font_family if (attr.font_family and attr.font_family != 'inherit') else (tmpl.default_font_family or 'Arial')"/>
+                                <div t-att-style="
+                                    'position:absolute;z-index:10;'
+                                    + 'left:'        + str(attr.position_x or 0) + 'mm;'
+                                    + 'top:'         + str(attr.position_y or 0) + 'mm;'
+                                    + 'width:'       + str(attr.width      or 30) + 'mm;'
+                                    + 'height:'      + str(attr.height     or 6)  + 'mm;'
+                                    + 'font-size:'   + str(ps) + 'pt;'
+                                    + 'font-family:' + str(pf) + ';'
+                                    + 'color:'       + str(pc) + ';'
+                                    + 'text-align:'  + str(attr.text_align or 'left') + ';'
+                                    + 'line-height:' + str(attr.height or 6) + 'mm;'
+                                    + 'white-space:nowrap;overflow:hidden;'
+                                    + ('font-weight:bold;' if (attr.font_bold or tmpl.default_font_bold) else '')
+                                ">
+                                    <t t-if="attr.is_static"><t t-esc="attr.static_value"/></t>
+                                    <t t-else=""><span style="opacity:0.5;">[<t t-esc="attr.label"/>]</span></t>
+                                </div>
+                            </t>
+                        </div>
+                    </t>
+                </main>
+            </body>
+        </html>
+    </template>
+
+</odoo>

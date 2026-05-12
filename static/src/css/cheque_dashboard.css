@@ -1,0 +1,216 @@
+/* ============================================================
+   Cheque Management Dashboard Styles
+   ============================================================ */
+
+/* ---- Stat Cards ---- */
+.cheque-stat-card {
+    position: relative;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+    padding: 18px 20px;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    overflow: hidden;
+    border-left: 4px solid #adb5bd;
+}
+
+.cheque-stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+}
+
+.cheque-stat-card--info    { border-left-color: #0d6efd; }
+.cheque-stat-card--success { border-left-color: #198754; }
+.cheque-stat-card--warning { border-left-color: #fd7e14; }
+.cheque-stat-card--danger  { border-left-color: #dc3545; }
+
+.cheque-stat-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #6c757d;
+    margin-bottom: 6px;
+}
+
+.cheque-stat-value {
+    font-size: 1.9rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #212529;
+}
+
+.cheque-stat-icon {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    font-size: 1.4rem;
+    opacity: 0.15;
+}
+
+/* ---- Dashboard title ---- */
+.cheque-dashboard-title {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #2c3e50;
+}
+
+/* ---- Status badges (generated via t-attf-class="badge cheque-badge-#{state}") ---- */
+.cheque-badge-draft {
+    background-color: #6c757d;
+    color: #fff;
+}
+
+.cheque-badge-confirmed {
+    background-color: #17a2b8;
+    color: #fff;
+}
+
+.cheque-badge-issued {
+    background-color: #ffc107;
+    color: #212529;
+}
+
+.cheque-badge-deposited {
+    background-color: #fd7e14;
+    color: #fff;
+}
+
+.cheque-badge-cleared {
+    background-color: #28a745;
+    color: #fff;
+}
+
+.cheque-badge-bounced {
+    background-color: #dc3545;
+    color: #fff;
+}
+
+.cheque-badge-cancelled {
+    background-color: #6c757d;
+    color: #fff;
+}
+
+/* ---- Transaction list row colouring (list view) ---- */
+.o_cheque_transaction_list .cheque-status-issued {
+    background-color: #fff3cd;
+}
+
+.o_cheque_transaction_list .cheque-status-cleared {
+    background-color: #d4edda;
+}
+
+.o_cheque_transaction_list .cheque-status-bounced {
+    background-color: #f8d7da;
+}
+
+/* ---- Cheque amount typography ---- */
+.cheque-amount {
+    font-family: 'Courier New', monospace;
+    font-weight: 700;
+    font-size: 1.1em;
+}
+
+.cheque-amount-words {
+    font-style: italic;
+    color: #555;
+}
+
+/* ---- Post-dated indicator ---- */
+.postdated-indicator {
+    display: inline-block;
+    padding: 2px 6px;
+    background-color: #e2e3e5;
+    color: #383d41;
+    border-radius: 3px;
+    font-size: 0.75em;
+    margin-left: 5px;
+}
+
+/* ---- Cheque book progress bar ---- */
+.cheque-book-progress {
+    height: 8px;
+    background-color: #e9ecef;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-top: 5px;
+}
+
+.cheque-book-progress .progress-bar {
+    height: 100%;
+    transition: width 0.3s ease;
+}
+
+.cheque-book-progress .progress-bar.available  { background-color: #28a745; }
+.cheque-book-progress .progress-bar.used       { background-color: #007bff; }
+.cheque-book-progress .progress-bar.reserved   { background-color: #ffc107; }
+
+/* ---- Print preview container ---- */
+.cheque-preview-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    background-color: #f5f5f5;
+}
+
+.cheque-preview {
+    background: #fff;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    transform-origin: center;
+}
+
+/* ---- Attribute editor (template designer) ---- */
+.attribute-editor {
+    position: relative;
+    border: 1px solid #ddd;
+    background: #fafafa;
+    margin: 10px 0;
+}
+
+.attribute-editor .attribute-item {
+    cursor: move;
+    padding: 5px 10px;
+    background: rgba(255, 255, 200, 0.8);
+    border: 1px dashed #999;
+    font-size: 11px;
+}
+
+.attribute-editor .attribute-item:hover {
+    background: rgba(200, 255, 200, 0.8);
+    border-color: #333;
+}
+
+/* ---- Kanban view colouring ---- */
+.o_cheque_kanban .o_kanban_record {
+    border-left: 3px solid transparent;
+}
+
+.o_cheque_kanban .o_kanban_record[data-state="issued"]   { border-left-color: #f39c12; }
+.o_cheque_kanban .o_kanban_record[data-state="cleared"]  { border-left-color: #27ae60; }
+.o_cheque_kanban .o_kanban_record[data-state="bounced"]  { border-left-color: #e74c3c; }
+
+/* ---- Print styles ---- */
+@media print {
+    .cheque-page {
+        page-break-after: always;
+        margin: 0;
+        padding: 0;
+    }
+
+    .no-print {
+        display: none !important;
+    }
+}
+
+/* ---- Responsive ---- */
+@media (max-width: 768px) {
+    .cheque-stat-value {
+        font-size: 1.4rem;
+    }
+
+    .cheque-stat-card {
+        padding: 14px 16px;
+    }
+}

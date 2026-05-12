@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    
+    <!-- Root Menu -->
+    <menuitem id="menu_cheque_management_root"
+              name="Cheque Management"
+              web_icon="ais_dynamic_cheque_print,static/description/icon.png"
+              sequence="40"/>
+    
+    <!-- Dashboard Menu -->
+    <menuitem id="menu_cheque_dashboard"
+              name="Dashboard"
+              parent="menu_cheque_management_root"
+              action="action_cheque_dashboard"
+              sequence="5"/>
+
+    <!-- Transactions Menu -->
+    <menuitem id="menu_cheque_transactions"
+              name="Transactions"
+              parent="menu_cheque_management_root"
+              sequence="10"/>
+    
+    <menuitem id="menu_cheque_transaction_all"
+              name="All Transactions"
+              parent="menu_cheque_transactions"
+              action="action_cheque_transaction"
+              sequence="10"/>
+    
+    <menuitem id="menu_cheque_transaction_outgoing"
+              name="Outgoing Cheques"
+              parent="menu_cheque_transactions"
+              action="action_cheque_transaction_outgoing"
+              sequence="20"/>
+    
+    <menuitem id="menu_cheque_transaction_incoming"
+              name="Incoming Cheques"
+              parent="menu_cheque_transactions"
+              action="action_cheque_transaction_incoming"
+              sequence="30"/>
+    
+    <menuitem id="menu_cheque_transaction_postdated"
+              name="Post-dated Cheques"
+              parent="menu_cheque_transactions"
+              action="action_cheque_transaction_postdated"
+              sequence="40"/>
+    
+    <menuitem id="menu_cheque_transaction_bounced"
+              name="Bounced Cheques"
+              parent="menu_cheque_transactions"
+              action="action_cheque_transaction_bounced"
+              sequence="50"/>
+    
+    <!-- Cheque Books Menu -->
+    <menuitem id="menu_cheque_books"
+              name="Cheque Books"
+              parent="menu_cheque_management_root"
+              sequence="20"/>
+    
+    <menuitem id="menu_cheque_book_list"
+              name="Cheque Books"
+              parent="menu_cheque_books"
+              action="action_cheque_book"
+              sequence="10"/>
+    
+    <menuitem id="menu_cheque_leaf_list"
+              name="Cheque Leaves"
+              parent="menu_cheque_books"
+              action="action_cheque_leaf"
+              sequence="20"/>
+    
+    <!-- Configuration Menu -->
+    <menuitem id="menu_cheque_configuration"
+              name="Configuration"
+              parent="menu_cheque_management_root"
+            groups="ais_dynamic_cheque_print.group_cheque_manager"
+              sequence="30"/>
+    
+    <menuitem id="menu_cheque_template_list"
+              name="Cheque Templates"
+              parent="menu_cheque_configuration"
+              action="action_cheque_template"
+              sequence="10"/>
+    
+    <!-- Reporting Menu -->
+    <menuitem id="menu_cheque_reporting"
+              name="Reporting"
+              parent="menu_cheque_management_root"
+              sequence="40"/>
+    
+    <menuitem id="menu_cheque_analytics"
+              name="Analytics"
+              parent="menu_cheque_reporting"
+              action="action_cheque_analytics_pivot"
+              sequence="10"/>
+    
+    <menuitem id="menu_cheque_monthly"
+              name="Monthly Summary"
+              parent="menu_cheque_reporting"
+              action="action_cheque_monthly_summary"
+              sequence="20"/>
+    
+    <!-- Batch Print Wizard Action -->
+    <record id="action_batch_cheque_print_wizard" model="ir.actions.act_window">
+        <field name="name">Batch Print Cheques</field>
+        <field name="res_model">batch.cheque.print.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+    
+    <menuitem id="menu_batch_print"
+              name="Batch Print"
+              parent="menu_cheque_transactions"
+              action="action_batch_cheque_print_wizard"
+              sequence="60"/>
+    
+</odoo>

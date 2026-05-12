@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    
+    <!-- Cheque Bounce Wizard Form View -->
+    <record id="view_cheque_bounce_wizard_form" model="ir.ui.view">
+        <field name="name">cheque.bounce.wizard.form</field>
+        <field name="model">cheque.bounce.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Record Cheque Bounce">
+                <group>
+                    <group string="Cheque Details">
+                        <field name="transaction_id" readonly="1"/>
+                        <field name="cheque_number"/>
+                        <field name="partner_id"/>
+                        <field name="currency_id" invisible="1"/>
+                        <field name="amount"/>
+                    </group>
+                    <group string="Bounce Details">
+                        <field name="bounce_date"/>
+                        <field name="bounce_reason"/>
+                        <field name="bounce_charges"/>
+                    </group>
+                </group>
+                <group>
+                    <field name="bounce_notes" placeholder="Additional details about the bounce..."/>
+                </group>
+                <group>
+                    <group>
+                        <field name="create_debit_note"/>
+                        <field name="notify_partner"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_record_bounce" type="object"
+                            string="Record Bounce" class="btn-warning"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    
+</odoo>

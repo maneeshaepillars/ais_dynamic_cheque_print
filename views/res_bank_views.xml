@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Extend Bank Form View -->
+    <record id="view_bank_form_cheque" model="ir.ui.view">
+        <field name="name">res.bank.form.cheque</field>
+        <field name="model">res.bank</field>
+        <field name="inherit_id" ref="base.view_res_bank_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <notebook>
+                    <page string="Cheque Settings" name="cheque_settings">
+                        <group>
+                            <group string="Cheque Configuration">
+                                <field name="default_cheque_validity_days"/>
+                                <field name="cheque_prefix"/>
+                            </group>
+                            <group string="Bank Codes">
+                                <field name="routing_number"/>
+                                <field name="micr_code"/>
+                                <field name="ifsc_code"/>
+                                <field name="swift_code"/>
+                            </group>
+                        </group>
+                        <group string="Statistics">
+                            <div class="oe_button_box" name="button_box">
+                                <button name="action_view_cheque_books" type="object"
+                                        class="oe_stat_button" icon="fa-book">
+                                    <field name="cheque_book_count" widget="statinfo" string="Cheque Books"/>
+                                </button>
+                                <button name="action_view_cheque_templates" type="object"
+                                        class="oe_stat_button" icon="fa-file-text-o">
+                                    <span>Templates</span>
+                                </button>
+                            </div>
+                        </group>
+                    </page>
+                </notebook>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Extend Partner Bank Form View -->
+    <record id="view_partner_bank_form_cheque" model="ir.ui.view">
+        <field name="name">res.partner.bank.form.cheque</field>
+        <field name="model">res.partner.bank</field>
+        <field name="inherit_id" ref="base.view_partner_bank_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <notebook>
+                    <page string="Cheque Management" name="cheque_management">
+                        <group>
+                            <group>
+                                <field name="default_cheque_template_id"/>
+                            </group>
+                            <group>
+                                <button name="action_create_cheque_book" type="object"
+                                        string="Create Cheque Book" class="btn-primary"
+                                        icon="fa-plus"/>
+                            </group>
+                        </group>
+                        <field name="cheque_book_ids" readonly="1">
+                            <list>
+                                <field name="name"/>
+                                <field name="start_number"/>
+                                <field name="end_number"/>
+                                <field name="total_leaves"/>
+                                <field name="available_leaves"/>
+                                <field name="state" widget="badge"
+                                       decoration-success="state == 'active'"
+                                       decoration-warning="state == 'exhausted'"
+                                       decoration-danger="state in ['expired', 'cancelled']"/>
+                            </list>
+                        </field>
+                    </page>
+                </notebook>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

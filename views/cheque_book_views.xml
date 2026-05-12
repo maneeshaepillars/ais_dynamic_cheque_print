@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Cheque Book List View -->
+    <record id="view_cheque_book_list" model="ir.ui.view">
+        <field name="name">cheque.book.list</field>
+        <field name="model">cheque.book</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="state in ['expired', 'cancelled']"
+                  decoration-warning="state == 'exhausted'"
+                  decoration-muted="state == 'draft'">
+                <field name="name"/>
+                <field name="bank_id"/>
+                <field name="partner_bank_id"/>
+                <field name="start_number"/>
+                <field name="end_number"/>
+                <field name="total_leaves"/>
+                <field name="available_leaves"/>
+                <field name="used_leaves"/>
+                <field name="issue_date"/>
+                <field name="expiry_date"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'active'"
+                       decoration-warning="state == 'exhausted'"
+                       decoration-danger="state in ['expired', 'cancelled']"
+                       decoration-info="state == 'draft'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Cheque Book Form View -->
+    <record id="view_cheque_book_form" model="ir.ui.view">
+        <field name="name">cheque.book.form</field>
+        <field name="model">cheque.book</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_generate_leaves" type="object"
+                            string="Generate Leaves" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_activate" type="object"
+                            string="Activate" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_cancel" type="object"
+                            string="Cancel" class="btn-danger"
+                            invisible="state in ['cancelled', 'exhausted']"
+                            confirm="Are you sure you want to cancel this cheque book?"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,active,exhausted"/>
+                </header>
+
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_leaves" type="object"
+                                class="oe_stat_button" icon="fa-list">
+                            <field name="total_leaves" widget="statinfo" string="Total Leaves"/>
+                        </button>
+                    </div>
+
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+
+                    <group>
+                        <group string="Bank Details">
+                            <field name="bank_id"/>
+                            <field name="partner_bank_id"
+                                   domain="[('bank_id', '=', bank_id)]"/>
+                            <field name="cheque_template_id"
+                                   domain="[('bank_id', '=', bank_id), ('active', '=', True)]"/>
+                        </group>
+
+                        <group string="Cheque Numbers">
+                            <field name="start_number" readonly="state != 'draft'"/>
+                            <field name="end_number" readonly="state != 'draft'"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+
+                    <group>
+                        <group string="Dates">
+                            <field name="issue_date"/>
+                            <field name="expiry_date"/>
+                        </group>
+
+                        <group string="Company">
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+
+                    <group string="Statistics" invisible="state == 'draft'">
+                        <group>
+                            <field name="total_leaves"/>
+                            <field name="available_leaves"/>
+                        </group>
+                        <group>
+                            <field name="used_leaves"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Cheque Leaves" name="leaves" invisible="state == 'draft'">
+                            <field name="cheque_leaf_ids" readonly="1">
+                                <list>
+                                    <field name="cheque_number"/>
+                                    <field name="state" widget="badge"/>
+                                    <field name="issue_date"/>
+                                    <field name="clear_date"/>
+                                    <field name="bounce_date"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <page string="Notes" name="notes">
+                            <field name="notes"/>
+                        </page>
+                    </notebook>
+
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Cheque Book Search View -->
+    <record id="view_cheque_book_search" model="ir.ui.view">
+        <field name="name">cheque.book.search</field>
+        <field name="model">cheque.book</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="bank_id"/>
+                <field name="partner_bank_id"/>
+
+                <separator/>
+
+                <filter name="filter_active" string="Active" domain="[('state', '=', 'active')]"/>
+                <filter name="filter_exhausted" string="Exhausted" domain="[('state', '=', 'exhausted')]"/>
+                <filter name="filter_expired" string="Expired" domain="[('state', '=', 'expired')]"/>
+
+                <separator/>
+
+                <filter name="filter_has_available" string="Has Available Leaves"
+                        domain="[('available_leaves', '>', 0)]"/>
+
+                <separator/>
+
+                <group>
+                    <filter name="group_bank" string="Bank" context="{'group_by': 'bank_id'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_company" string="Company" context="{'group_by': 'company_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_cheque_book" model="ir.actions.act_window">
+        <field name="name">Cheque Books</field>
+        <field name="res_model">cheque.book</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_cheque_book_search"/>
+        <field name="context">{'search_default_filter_active': 1}</field>
+    </record>
+
+</odoo>

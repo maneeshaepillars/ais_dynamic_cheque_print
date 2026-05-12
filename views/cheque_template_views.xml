@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Cheque Template Tree View -->
+    <record id="view_cheque_template_list" model="ir.ui.view">
+        <field name="name">cheque.template.list</field>
+        <field name="model">cheque.template</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="bank_id"/>
+                <field name="page_width"/>
+                <field name="page_height"/>
+                <field name="page_orientation"/>
+                <field name="default_font_family"/>
+                <field name="date_format"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="active" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Cheque Template Form View -->
+    <record id="view_cheque_template_form" model="ir.ui.view">
+        <field name="name">cheque.template.form</field>
+        <field name="model">cheque.template</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_preview" type="object"
+                            string="Preview" class="btn-secondary" icon="fa-eye"/>
+                    <button name="action_create_default_attributes" type="object"
+                            string="Create Default Attributes" class="btn-link"
+                            invisible="attribute_ids"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Template Name"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Bank">
+                            <field name="bank_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group string="Page Settings">
+                            <field name="page_width"/>
+                            <field name="page_height"/>
+                            <field name="page_orientation"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Background Image">
+                            <field name="use_background"/>
+                            <field name="background_image" widget="image"
+                                   invisible="not use_background"/>
+                            <field name="background_opacity"
+                                   invisible="not use_background"/>
+                        </group>
+                        <group string="Default Font Settings">
+                            <field name="default_font_family"/>
+                            <field name="default_font_size"/>
+                            <field name="default_font_color" widget="color"/>
+                            <field name="default_font_bold"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Format Settings">
+                            <field name="date_format"/>
+                            <field name="amount_format"/>
+                        </group>
+                        <group string="Amount Words Settings">
+                            <field name="amount_words_language"/>
+                            <field name="amount_words_include_currency"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Cheque Attributes" name="attributes">
+                            <field name="attribute_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="field_name"/>
+                                    <field name="label"/>
+                                    <field name="is_static"/>
+                                    <field name="static_value" invisible="not is_static"/>
+                                    <field name="position_x"/>
+                                    <field name="position_y"/>
+                                    <field name="width"/>
+                                    <field name="height"/>
+                                    <field name="font_size"/>
+                                    <field name="font_bold"/>
+                                    <field name="text_align"/>
+                                    <field name="is_visible"/>
+                                </list>
+                                <form>
+                                    <group>
+                                        <group string="Field Configuration">
+                                            <field name="field_name"/>
+                                            <field name="label"/>
+                                            <field name="is_static"/>
+                                            <field name="static_value" invisible="not is_static"/>
+                                            <field name="sequence"/>
+                                            <field name="is_visible"/>
+                                        </group>
+                                        <group string="Position (mm)">
+                                            <field name="position_x"/>
+                                            <field name="position_y"/>
+                                            <field name="width"/>
+                                            <field name="height"/>
+                                        </group>
+                                    </group>
+                                    <group>
+                                        <group string="Font Settings">
+                                            <field name="font_family"/>
+                                            <field name="font_size"/>
+                                            <field name="font_color" widget="color"/>
+                                            <field name="font_bold"/>
+                                            <field name="font_italic"/>
+                                            <field name="font_underline"/>
+                                        </group>
+                                        <group string="Text Settings">
+                                            <field name="text_align"/>
+                                            <field name="text_transform"/>
+                                            <field name="char_spacing"/>
+                                            <field name="max_chars"/>
+                                            <field name="word_wrap"/>
+                                            <field name="rotation"/>
+                                        </group>
+                                    </group>
+                                    <group>
+                                        <group string="Border">
+                                            <field name="show_border"/>
+                                            <field name="border_width" invisible="not show_border"/>
+                                            <field name="border_color" widget="color"
+                                                   invisible="not show_border"/>
+                                        </group>
+                                        <group string="Background">
+                                            <field name="background_color" widget="color"/>
+                                        </group>
+                                    </group>
+                                    <group>
+                                        <field name="notes" placeholder="Notes..."/>
+                                    </group>
+                                </form>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="notes" placeholder="Template notes..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+<!--    Cheque Template Search View-->
+    <record id="view_cheque_template_search" model="ir.ui.view">
+        <field name="name">cheque.template.search</field>
+        <field name="model">cheque.template</field>
+        <field name="arch" type="xml">
+            <search>
+
+                <!-- Search fields -->
+                <field name="name"/>
+                <field name="bank_id"/>
+
+                <!-- Filters -->
+                <filter string="Active"
+                        name="active"
+                        domain="[('active','=',True)]"/>
+
+                <filter string="Inactive"
+                        name="inactive"
+                        domain="[('active','=',False)]"/>
+
+                <!-- Group By -->
+                <group>
+                    <filter string="Bank"
+                            name="group_by_bank"
+                            context="{'group_by':'bank_id'}"/>
+                </group>
+
+            </search>
+        </field>
+    </record>
+
+
+    <record id="action_cheque_template" model="ir.actions.act_window">
+        <field name="name">Cheque Templates</field>
+        <field name="res_model">cheque.template</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_cheque_template_search"/>
+        <field name="context">{'search_default_filter_active': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first cheque template
+            </p>
+            <p>
+                Define cheque printing templates with custom field positions, fonts, and formatting.
+            </p>
+        </field>
+    </record>
+
+</odoo>

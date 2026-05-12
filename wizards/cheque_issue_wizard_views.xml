@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Cheque Issue Wizard Form View -->
+    <record id="view_cheque_issue_wizard_form" model="ir.ui.view">
+        <field name="name">cheque.issue.wizard.form</field>
+        <field name="model">cheque.issue.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Issue Cheque">
+                <group>
+                    <group string="Partner Details">
+                        <field name="partner_id"/>
+                        <field name="payee_name"/>
+                    </group>
+                    <group string="Amount">
+                        <field name="currency_id" invisible="1"/>
+                        <field name="amount"/>
+                    </group>
+                </group>
+                <group>
+                    <group string="Bank Account">
+                        <field name="company_id" groups="base.group_multi_company"/>
+                        <field name="partner_bank_id"
+                               domain="[('partner_id', '=', company_id)]"/>
+                        <field name="cheque_book_id"
+                               domain="[('state', '=', 'active'),  ('available_leaves', '>', 0)]"/>
+                        <field name="cheque_leaf_id"
+                               domain="[('cheque_book_id', '=', cheque_book_id), ('state', '=', 'available')]"
+                               options="{'no_create': True}"/>
+                        <field name="cheque_number"/>
+                    </group>
+                    <group string="Cheque Details">
+                        <field name="cheque_date"/>
+                        <field name="is_postdated" readonly="1"/>
+                        <field name="cheque_type"/>
+                    </group>
+                </group>
+                <group>
+                    <group string="Additional">
+                        <field name="memo"/>
+                        <field name="print_immediately"/>
+                    </group>
+                    <group string="Source">
+                        <field name="payment_id" readonly="1" invisible="not payment_id"/>
+                        <field name="invoice_id" readonly="1" invisible="not invoice_id"/>
+                        <field name="original_transaction_id" readonly="1"
+                               invisible="not original_transaction_id"/>
+                    </group>
+                </group>
+                <group>
+                    <field name="notes" placeholder="Internal notes..."/>
+                </group>
+                <footer>
+                    <button name="action_issue_cheque" type="object"
+                            string="Issue Cheque" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+</odoo>
