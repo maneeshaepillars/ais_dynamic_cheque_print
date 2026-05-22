@@ -76,7 +76,7 @@
                         <group string="Cheque Numbers">
                             <field name="start_number" readonly="state != 'draft'"/>
                             <field name="end_number" readonly="state != 'draft'"/>
-                            <field name="currency_id" invisible="1"/>
+                            <field name="currency_id" invisible="0"/>
                         </group>
                     </group>
 

@@ -45,9 +45,9 @@ class ChequeBook(models.Model):
     
     currency_id = fields.Many2one(
         'res.currency',
-        string='Currency',
-        related='company_id.currency_id',
-        store=True
+        string='Currency'
+
+
     )
 
     cheque_template_id = fields.Many2one(
