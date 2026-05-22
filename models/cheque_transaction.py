@@ -28,29 +28,17 @@ class ChequeTransaction(models.Model):
     ], string='Type', required=True, default='outgoing', tracking=True)
 
     # Cheque Details
-    cheque_leaf_id = fields.Many2one(
-        'cheque.leaf',
-        string='Cheque Leaf',
-        tracking=True,
-        domain="[('state', 'in', ['available', 'reserved'])]",
-    )
+    # cheque_leaf_id = fields.Many2one(
+    #     'cheque.leaf',
+    #     string='Cheque Leaf',
+    #     tracking=True,
+    #     domain="[('state', 'in', ['available', 'reserved'])]",
+    # )
 
     cheque_number = fields.Char(
         string='Cheque Number',
         compute='_compute_cheque_details',
         store=True,
-    )
-
-    # cheque_book_id = fields.Many2one(
-    #     'cheque.book',
-    #     string='Cheque Book',
-    #     related='cheque_leaf_id.cheque_book_id',
-    #     store=True,
-    # )
-    cheque_book_id = fields.Many2one(
-        'cheque.book',
-        string='Cheque Book',
-
     )
 
 
@@ -228,6 +216,17 @@ class ChequeTransaction(models.Model):
         'res.bank',
         string='Bank',
         domain="[('id', 'in', available_bank_ids)]",
+    )
+    cheque_book_id = fields.Many2one(
+        'cheque.book',
+        string='Cheque Book',
+        domain="[('bank_id', '=', bank_id), ('state', '=', 'active')]",
+    )
+    cheque_leaf_id = fields.Many2one(
+        'cheque.leaf',
+        string='Cheque Leaf',
+        tracking=True,
+        domain="[('cheque_book_id', '=', cheque_book_id), ('state', '=', 'available')]",
     )
     # -------------------------------------------------------------------------
     # ORM Overrides
