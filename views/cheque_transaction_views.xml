@@ -104,11 +104,12 @@
                     </group>
                     <group>
                         <group string="Cheque Details" invisible="transaction_type != 'outgoing'">
+                             <field name="cheque_book_id" readonly="0"/>
                             <field name="cheque_leaf_id"
                                    readonly="state not in ['draft', 'confirmed']"
-                                   domain="[('state', 'in', ['available', 'reserved'])]"/>
+                                 />
                             <field name="cheque_number"/>
-                            <field name="cheque_book_id" readonly="1"/>
+
                             <field name="bank_id"/>
                             <field name="partner_bank_id"/>
                         </group>

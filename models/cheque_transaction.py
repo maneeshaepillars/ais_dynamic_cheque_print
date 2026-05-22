@@ -41,11 +41,16 @@ class ChequeTransaction(models.Model):
         store=True,
     )
 
+    # cheque_book_id = fields.Many2one(
+    #     'cheque.book',
+    #     string='Cheque Book',
+    #     related='cheque_leaf_id.cheque_book_id',
+    #     store=True,
+    # )
     cheque_book_id = fields.Many2one(
         'cheque.book',
         string='Cheque Book',
-        related='cheque_leaf_id.cheque_book_id',
-        store=True,
+
     )
 
     bank_id = fields.Many2one(
@@ -231,7 +236,22 @@ class ChequeTransaction(models.Model):
     # -------------------------------------------------------------------------
     # Compute methods
     # -------------------------------------------------------------------------
-
+    @api.onchange('cheque_book_id')
+    def _onchange_cheque_book_id(self):
+        if self.cheque_book_id:
+            return {
+                'domain': {
+                    'cheque_leaf_id': [
+                        ('cheque_book_id', '=', self.cheque_book_id.id),
+                        ('state', 'in', ['available', 'reserved'])
+                    ]
+                }
+            }
+        return {
+            'domain': {
+                'cheque_leaf_id': [('state', 'in', ['available', 'reserved'])]
+            }
+        }
     @api.depends('cheque_leaf_id', 'external_cheque_number')
     def _compute_cheque_details(self):
         for trans in self:
