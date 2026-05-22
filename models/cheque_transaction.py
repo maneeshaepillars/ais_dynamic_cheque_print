@@ -53,12 +53,7 @@ class ChequeTransaction(models.Model):
 
     )
 
-    bank_id = fields.Many2one(
-        'res.bank',
-        string='Bank',
 
-        store=True,
-    )
 
     partner_bank_id = fields.Many2one(
         'res.partner.bank',
@@ -219,7 +214,20 @@ class ChequeTransaction(models.Model):
     memo = fields.Char(string='Memo')
     notes = fields.Text(string='Internal Notes')
     active = fields.Boolean(default=True)
+    available_bank_ids = fields.Many2many(
+        'res.bank',
+        compute='_compute_available_bank_ids',
+    )
 
+    def _compute_available_bank_ids(self):
+        banks = self.env['cheque.book'].search([]).mapped('bank_id')
+        for rec in self:
+            rec.available_bank_ids = banks
+
+    bank_id = fields.Many2one(
+        'res.bank',
+        string='Bank'
+    )
     # -------------------------------------------------------------------------
     # ORM Overrides
     # -------------------------------------------------------------------------
