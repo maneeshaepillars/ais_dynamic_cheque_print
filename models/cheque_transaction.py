@@ -226,7 +226,8 @@ class ChequeTransaction(models.Model):
 
     bank_id = fields.Many2one(
         'res.bank',
-        string='Bank'
+        string='Bank',
+        domain="[('id', 'in', available_bank_ids)]",
     )
     # -------------------------------------------------------------------------
     # ORM Overrides
